@@ -9,7 +9,7 @@ Layers, kept separate: `presentation/` (CLI, push check), `backend/` (judge, mem
 | Task | Command | Healthy output |
 |---|---|---|
 | Install | `make setup` (all) or `make setup-dev` (tests and lint only) | `Successfully installed ...` |
-| Test | `make test` (offline, no keys) | `21 passed, 4 subtests passed` |
+| Test | `make test` (offline, no keys) | `29 passed, 98 subtests passed` |
 | Lint | `make lint` | `All checks passed!` |
 | Review | `make load` once, then `make review DIFF=database/samples/bad_retry.diff` | `Risk: HIGH`, cites INC-2041 and RULE-7, exit 1 |
 | Eval | `make eval CONFIRM=1` (paid, overwrites results, ask first) | `accuracy 0.875 / 0.625`, `failed runs 0 / 0` (run committed 2026-12-15, with / without memory) |
