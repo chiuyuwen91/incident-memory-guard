@@ -52,6 +52,8 @@ The larger knowledge base is not tested live yet: it has not been loaded into Co
 
 ## Demo
 
+The expected results below were seen with the original 9-document knowledge base. They are not tested live with the larger one.
+
 After the setup in [How to run](#how-to-run):
 
 ```
@@ -70,7 +72,7 @@ Expected: risk LOW, exit code 0.
 python -m backend.evaluate
 ```
 
-Expected: runs the 8 labeled diffs with and without memory and writes the results to `database/evals/`. The recorded run is the one in [Why memory matters](#why-memory-matters). This command overwrites those files.
+Expected: runs the 8 labeled diffs with and without memory and writes the results to `database/evals/`. The recorded run is the one in [Why memory matters](#why-memory-matters). This command overwrites those files, and a new run would use the larger knowledge base.
 
 ## A design decision: ask recall for facts only
 
