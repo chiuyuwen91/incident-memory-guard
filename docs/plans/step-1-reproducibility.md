@@ -45,6 +45,7 @@ These were checks only, done on copies outside your repo.
 | `README.md` (edit "How to run" only) | Install steps that work on a fresh copy. The full rewrite stays in Step 7. | 只改「How to run」。完整改寫留到 Step 7。 |
 | `CLAUDE.md` (rewrite, under one page) | See section 5. | 見第 5 節。 |
 | `docs/plans/step-1-reproducibility.md` (new) | This plan, kept in the repo. | 把這份計畫存進 repo。 |
+| `presentation/guard.py` (small edit, added after approval) | The end-of-step review found that a missing package was reported as "high risk". It is now a guard error. The push is still blocked, but for the true reason. | 核准後新增：結尾檢查發現，缺少套件時會被誤報成「high risk」。現在會正確顯示為 guard error。push 仍會被擋下，但原因是對的。 |
 
 Not touched: `backend/`, the tests, the labels, the sample diffs and the recorded results.
 不會動：`backend/`、測試、標籤、範例 diff、已記錄的結果。

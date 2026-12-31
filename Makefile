@@ -8,7 +8,7 @@ DIFF ?= database/samples/bad_retry.diff
 
 help:
 	@echo "make setup      install everything (about 1.4 GB)"
-	@echo "make setup-dev  install only what the tests and lint need"
+	@echo "make setup-dev  install only what the tests and lint need (cannot run reviews)"
 	@echo "make test       run the offline tests (no network, no keys)"
 	@echo "make lint       check the code for simple errors"
 	@echo "make load       load the sample data into Cognee (needs .env, run once)"

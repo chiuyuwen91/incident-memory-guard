@@ -102,7 +102,7 @@ Rules enforced in code, not only in the prompt:
 - Emergency override: set `GUARD_SKIP=1` to skip the check. It prints `GUARD SKIPPED (GUARD_SKIP=1)` and lets the push continue.
 - All data is fictional sample data. No real company or personal data.
 - On 2026-12-15 a real `git push` ran through Entire's hook and then the guard, the guard returned LOW and the push went through.
-- `guard.py` and `evaluate.py` have no automated tests. For `pre_push_check.sh`, tests cover only how it finds Python and how it passes on the verdict.
+- `evaluate.py` has no automated tests. For `guard.py`, one test covers a missing package. For `pre_push_check.sh`, tests cover only how it finds Python and how it passes on the verdict.
 
 Limits of the evaluation:
 
@@ -128,7 +128,7 @@ Both findings are not fixed. The file path comes from the local user on the comm
 
 You need Linux or macOS, Python 3.12 and `make`. The commands below were checked on Linux only.
 
-1. Get the code and install the packages. `make setup` installs about 1.4 GB. To run only the tests and lint, use `make setup-dev` instead.
+1. Get the code and install the packages. `make setup` installs about 1.4 GB. To run only the tests and lint, use `make setup-dev` instead. That smaller setup cannot run reviews, so the push check blocks every push with a guard error until you run `make setup`.
 
 ```
 git clone https://github.com/chiuyuwen91/incident-memory-guard.git

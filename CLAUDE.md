@@ -9,7 +9,7 @@ Layers, kept separate: `presentation/` (CLI, push check), `backend/` (judge, mem
 | Task | Command | Healthy output |
 |---|---|---|
 | Install | `make setup` (all) or `make setup-dev` (tests and lint only) | `Successfully installed ...` |
-| Test | `make test` (offline, no keys) | `19 passed, 4 subtests passed` |
+| Test | `make test` (offline, no keys) | `21 passed, 4 subtests passed` |
 | Lint | `make lint` | `All checks passed!` |
 | Review | `make load` once, then `make review DIFF=database/samples/bad_retry.diff` | `Risk: HIGH`, cites INC-2041 and RULE-7, exit 1 |
 | Eval | `make eval CONFIRM=1` (paid, overwrites results, ask first) | `accuracy 0.875 / 0.625`, `failed runs 0 / 0` (run committed 2026-12-15, with / without memory) |
@@ -32,13 +32,13 @@ Review and eval need `.env`. If you cannot run them, say "not tested live".
 - Call Cognee recall at runtime for every review. No hard-coded or cached answers.
 - Do not change the embedding model or dimensions. It breaks stored data.
 - Fictional data only. No em dashes in text. Commit small.
-- Ask before pushes, permission changes, or changes to git remotes, hooks or `.entire/`. Never force-push or rewrite history.
+- Ask before pushes, permission changes, or changes to git remotes, hooks or `.entire/`. Ask before destructive commands (`rm -rf`, `reset --hard`). Never force-push or rewrite history.
 
 ## Secrets (this repo and its Entire checkpoints are public)
 
 - Never read, print or search `.env` or `cognee_data/`. Never print environment variables.
 - Never put a key, token or login link in a prompt, command, file or log. If one appears, stop, tell Naomi and do not push.
-- Where the Entire CLI is installed, show Naomi `entire checkpoint list` and `entire checkpoint explain <id> --full` before each push.
+- Where the Entire CLI is installed, show Naomi `entire checkpoint list` and `entire checkpoint explain <id> --full` before each push. In Codespaces it needs `ENTIRE_TOKEN_STORE=file`.
 - Entire owns `.git/hooks/pre-push`. Never overwrite it.
 
 ## Definitions (Naomi's, do not reword)

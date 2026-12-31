@@ -11,9 +11,6 @@ import subprocess
 import sys
 from typing import Any
 
-from backend.judge import review_diff
-from backend.memory import load_data
-
 EXIT_OK, EXIT_HIGH, EXIT_USAGE, EXIT_ERROR = 0, 1, 2, 3
 MAX_DIFF_CHARS = 20000  # cap on the diff text sent to the LLM
 
@@ -47,11 +44,17 @@ def _staged_diff() -> str:
 
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[1] == "load":
+        from backend.memory import load_data
+
         load_data()
         return 0
 
     if len(argv) == 3 and argv[1] == "review":
         try:
+            # Imported here so a missing package is reported as a guard error (exit 3).
+            # At the top of the file it would exit with 1, which means high risk.
+            from backend.judge import review_diff
+
             if argv[2] == "--staged":
                 diff_text = _staged_diff()
             else:
