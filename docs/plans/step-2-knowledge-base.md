@@ -45,8 +45,8 @@ Status: approved by Naomi on 2026-12-31.
 
 **What makes it hard on purpose. 故意設計的難度：**
 - Similar incidents with different causes, for example two outages that both look like "the service hung". 症狀很像但原因不同的事故。
-- About 6 incidents that no rule covers. 大約 6 個沒有對應規則的事故。
-- At least 6 new rules with exceptions, like your RULE-15. 至少 6 條有例外的新規則。
+- 7 incidents that no rule covers. 7 個沒有對應規則的事故。
+- All 13 new rules have an exception or a limit on where they apply, like your RULE-15. 13 條新規則都有例外或適用範圍。
 - Some incidents name their rule ("See RULE-7") and some do not, as in real life. 有些事故會寫出對應的規則，有些不會，跟真實情況一樣。
 
 **Two short examples of the style (not final text). 兩個寫法範例（不是定稿）：**
