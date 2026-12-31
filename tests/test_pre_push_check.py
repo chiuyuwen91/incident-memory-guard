@@ -61,6 +61,12 @@ class FindPythonTests(unittest.TestCase):
         self.assertEqual(out.returncode, 1, out.stderr)
         self.assertIn("PUSH BLOCKED", out.stdout)
 
+    def test_guard_error_blocks_the_push(self):
+        self._add_mock_python(NEW_VENV, exit_code=3)
+        out = self._run()
+        self.assertEqual(out.returncode, 3, out.stderr)
+        self.assertIn("Guard error", out.stdout)
+
     def test_no_venv_blocks_the_push(self):
         out = self._run()
         self.assertEqual(out.returncode, 3)
