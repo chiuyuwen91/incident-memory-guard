@@ -15,6 +15,8 @@ Teams repeat incidents because past postmortems and coding standards are not in 
 
 ## Why memory matters
 
+These results were recorded on 2026-12-15 with the original 9-document knowledge base (4 incidents, 5 rules). They have not been measured again with the larger one described in [Knowledge base](#knowledge-base), so they say nothing about it yet.
+
 We labeled 8 sample diffs (4 bad, 2 good, 2 tricky) and ran each one twice: once with Cognee memory, once without. Full numbers are in `database/evals/results.md` and `database/evals/results.json`.
 
 | diff | expected | with memory | without memory | citations (with memory) |
@@ -36,7 +38,21 @@ We labeled 8 sample diffs (4 bad, 2 good, 2 tricky) and ran each one twice: once
 
 Without memory the judge missed three diffs: `bad_retry` and `bad_timeout` (said low, expected high) and `tricky_retry_no_backoff` (said low, expected medium). On the first two its reason was that no matching incident or standard was found in the context. With memory, recall returned INC-2041 and RULE-7 for the retry diff and INC-2102 and RULE-9 for the timeout diff, and the judge flagged both as high.
 
+## Knowledge base
+
+All documents are synthetic. They describe a fictional company, were drafted by an AI and are not copied from real postmortems.
+
+- 36 incidents: the 4 original ones, 14 short notes, 12 normal reports and 6 long postmortems (about 700 words each).
+- 18 rules: the 5 original ones and 13 new ones, each with an exception or a limit on where it applies.
+- Some incidents look alike but have different causes, and 7 incidents are not covered by any rule. This is on purpose, so that finding the right document is a real test.
+
+`incidents.md` and `standards.md` hold the original 9 documents and are unchanged. Every new document has its own file in `database/data/incidents/` or `database/data/standards/`.
+
+The larger knowledge base is not tested live yet: it has not been loaded into Cognee, and no review has used it.
+
 ## Demo
+
+The expected results below were seen with the original 9-document knowledge base. They are not tested live with the larger one.
 
 After the setup in [How to run](#how-to-run):
 
@@ -56,7 +72,7 @@ Expected: risk LOW, exit code 0.
 python -m backend.evaluate
 ```
 
-Expected: runs the 8 labeled diffs with and without memory and writes the results to `database/evals/`. The recorded run is the one in [Why memory matters](#why-memory-matters). This command overwrites those files.
+Expected: runs the 8 labeled diffs with and without memory and writes the results to `database/evals/`. The recorded run is the one in [Why memory matters](#why-memory-matters). This command overwrites those files, and a new run would use the larger knowledge base.
 
 ## A design decision: ask recall for facts only
 
@@ -73,21 +89,22 @@ Three layers, kept separate.
   - `guard.py`: the CLI (`load`, `review <diff_file>`, `review --staged`). Exit codes: 0 pass, 1 high risk, 2 bad usage, 3 guard error. Diffs longer than 20000 characters are truncated before the LLM call, with a notice.
   - `pre_push_check.sh`: the pre-push check. It reviews the outgoing changes, blocks on high risk, and fails closed on errors.
 - `backend/`
+  - `corpus.py`: lists and reads the knowledge base files.
   - `memory.py`: the Cognee client.
   - `judge.py`: recalls memory, calls the LLM, and enforces the hard rules in code.
   - `prompts.py`: the system prompt and the user prompt builder.
   - `evaluate.py`: runs the labeled diffs with and without memory and writes the results.
 - `database/`
-  - `data/`: the incident note and coding standards (fictional sample data).
+  - `data/`: the incidents and coding standards (synthetic, see [Knowledge base](#knowledge-base)).
   - `samples/`: the sample diffs.
   - `evals/`: `results.json`, `results.md` and `error_analysis.md`.
   - `draft_labels.csv`: the eval labels.
 
 How Cognee is used at runtime, on every review:
 
-1. `cognee.remember` stores `incidents.md` and `standards.md` in the dataset `incident_guard` (one call per file, run once by `load`).
+1. `cognee.remember` stores all knowledge base files in the dataset `incident_guard_v2` (one call, run once by `load`).
 2. The judge asks the LLM for a one-sentence neutral summary of the diff.
-3. The judge calls `cognee.recall` twice, with `datasets=["incident_guard"]` and `auto_route=False`. The questions ask for facts only (which incidents involved this topic, which rules apply to it). They never contain the raw diff or any judgment words.
+3. The judge calls `cognee.recall` twice, with `datasets=["incident_guard_v2"]` and `auto_route=False`. The questions ask for facts only (which incidents involved this topic, which rules apply to it). They never contain the raw diff or any judgment words.
 4. The LLM judges the diff using only the recalled text. Nothing is cached or hard-coded.
 
 The LLM is reached through an OpenAI-compatible gateway, with the endpoint and key read from environment variables. Keys live in `.env`, which is never committed.
@@ -148,12 +165,14 @@ cp .env.example .env
 
 ```
 . .venv/bin/activate
-make load                                           # load data/ into Cognee, run once
+make load                                           # load data/ into Cognee, run once (paid calls)
 make review DIFF=database/samples/bad_retry.diff    # review one diff
 python -m presentation.guard review --staged        # review staged changes
 make eval CONFIRM=1                                 # paid calls, overwrites database/evals/
 python -m backend.memory recall "What caused INC-2041 and which rule prevents it?"
 ```
+
+If you loaded the data before the knowledge base grew, run `make load` again. The dataset has a new name, and reviews do not use the old one.
 
 On a high verdict the guard exits with code 1, so `make review` also prints a `make: *** Error 1` line. That is expected.
 
