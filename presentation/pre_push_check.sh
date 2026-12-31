@@ -12,11 +12,12 @@ if [ "${GUARD_SKIP:-}" = "1" ]; then
 fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)" || exit 3
-PY="$ROOT/agentic-ai-hackathon-2/bin/python"
+PY="$ROOT/.venv/bin/python"
+[ -x "$PY" ] || PY="$ROOT/agentic-ai-hackathon-2/bin/python"  # older venv folder name
 cd "$ROOT" || exit 3
 
 if [ ! -x "$PY" ]; then
-    echo "[guard] venv python not found at agentic-ai-hackathon-2/bin/python. Push blocked (fail closed)." >&2
+    echo "[guard] venv python not found at .venv/bin/python. Run 'make setup'. Push blocked (fail closed)." >&2
     exit 3
 fi
 
