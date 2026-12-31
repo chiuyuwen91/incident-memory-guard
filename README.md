@@ -102,7 +102,7 @@ Rules enforced in code, not only in the prompt:
 - Emergency override: set `GUARD_SKIP=1` to skip the check. It prints `GUARD SKIPPED (GUARD_SKIP=1)` and lets the push continue.
 - All data is fictional sample data. No real company or personal data.
 - On 2026-12-15 a real `git push` ran through Entire's hook and then the guard, the guard returned LOW and the push went through.
-- `guard.py`, `pre_push_check.sh` and `evaluate.py` have no automated tests.
+- `guard.py` and `evaluate.py` have no automated tests. For `pre_push_check.sh`, tests cover only how it finds Python and how it passes on the verdict.
 
 Limits of the evaluation:
 
@@ -126,16 +126,38 @@ Both findings are not fixed. The file path comes from the local user on the comm
 
 ## How to run
 
-Activate the virtual environment first, and make sure `.env` has the Cognee and LLM settings.
+You need Linux or macOS, Python 3.12 and `make`. The commands below were checked on Linux only.
+
+1. Get the code and install the packages. `make setup` installs about 1.4 GB. To run only the tests and lint, use `make setup-dev` instead.
 
 ```
-source agentic-ai-hackathon-2/bin/activate
-python -m presentation.guard load                              # load data/ into Cognee
-python -m presentation.guard review database/samples/bad_retry.diff
-python -m presentation.guard review --staged                   # review staged changes
-python -m backend.evaluate                                     # run the evals, writes database/evals/
+git clone https://github.com/chiuyuwen91/incident-memory-guard.git
+cd incident-memory-guard
+make setup
+make test        # offline, needs no keys
+make lint
+```
+
+2. Add your settings. Copy the example file, then put your own gateway address, API key and absolute storage paths in `.env`. Git ignores `.env`.
+
+```
+cp .env.example .env
+```
+
+3. Run it. These commands call the LLM, so they need the settings from step 2.
+
+```
+. .venv/bin/activate
+make load                                           # load data/ into Cognee, run once
+make review DIFF=database/samples/bad_retry.diff    # review one diff
+python -m presentation.guard review --staged        # review staged changes
+make eval CONFIRM=1                                 # paid calls, overwrites database/evals/
 python -m backend.memory recall "What caused INC-2041 and which rule prevents it?"
 ```
+
+On a high verdict the guard exits with code 1, so `make review` also prints a `make: *** Error 1` line. That is expected.
+
+Package versions are pinned. `requirements.in` lists what the code imports, and `requirements.txt` is generated from it with `make lock`.
 
 Install the pre-push check. With Entire enabled, git's `pre-push` hook belongs to Entire, and it chains to `.git/hooks/pre-push.pre-entire`. Add the guard to the end of that file and keep the existing lines in it (for example the Git LFS check). Do not replace the file with `pre_push_check.sh`, because the script finds the repo root from its own location. Add these lines at the end:
 
