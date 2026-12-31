@@ -1,0 +1,3 @@
+# Packages our code imports directly. Edit this file, then run: make lock
+cognee==1.6.13
+openai==3.77.0
