@@ -1,0 +1,4 @@
+# Only what the offline tests and lint need. Much smaller than requirements.txt.
+openai==3.77.0
+pytest==9.2.0
+ruff==0.17.8
