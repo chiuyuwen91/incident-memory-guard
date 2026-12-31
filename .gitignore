@@ -1,4 +1,16 @@
+# Secrets: real settings stay local, only the example is shared
 .env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
 agentic-ai-hackathon-2/
+
+# Local Cognee storage
 cognee_data/
+
+# Caches
 __pycache__/
+.pytest_cache/
+.ruff_cache/
