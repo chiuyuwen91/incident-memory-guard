@@ -6,23 +6,23 @@ itself). This file never reads or prints keys.
 
 import asyncio
 import sys
-from pathlib import Path
 from typing import Any
 
 import cognee
 
-DATASET_NAME = "incident_guard"
-DATA_DIR = Path(__file__).resolve().parents[1] / "database" / "data"
-DATA_FILES = ("incidents.md", "standards.md")
+from backend.corpus import read_corpus
+
+# New name for the larger knowledge base. The old "incident_guard" dataset may still
+# exist on a developer's machine, and the two must not mix.
+DATASET_NAME = "incident_guard_v2"
 
 
 async def _load_data() -> int:
-    """Store each data file in Cognee, one remember call per file."""
-    for name in DATA_FILES:
-        text = (DATA_DIR / name).read_text(encoding="utf-8")
-        await cognee.remember(text, dataset_name=DATASET_NAME)
-        print(f"Loaded {name} into dataset '{DATASET_NAME}'")
-    return len(DATA_FILES)
+    """Store the whole knowledge base in Cognee with one remember call."""
+    documents = read_corpus()
+    await cognee.remember(list(documents.values()), dataset_name=DATASET_NAME)
+    print(f"Loaded {len(documents)} files into dataset '{DATASET_NAME}'")
+    return len(documents)
 
 
 def load_data() -> int:
@@ -47,7 +47,7 @@ async def _recall_text(question: str) -> str:
 
 
 def recall_text(question: str) -> str:
-    """Ask Cognee a question, limited to the incident_guard dataset. Plain text out."""
+    """Ask Cognee a question, limited to our own dataset. Plain text out."""
     return asyncio.run(_recall_text(question))
 
 
