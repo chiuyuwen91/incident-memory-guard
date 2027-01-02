@@ -70,7 +70,7 @@ A first small check, without an LLM or an API key:
 | vector | 5/5 | 7/9 | 5/5 | 8/9 |
 | hybrid | 4/5 | 6/9 | 4/5 | 7/9 |
 
-Hit rate counts the diffs where at least one expected document was found. Recall counts the expected documents found. How to read this:
+Top 3 and top 8 count chunks, not documents. Hit rate counts the diffs where at least one expected document was found. Recall counts the expected documents found. How to read this:
 
 - It uses only the 5 dev diffs that name an expected document, 9 documents in total. That is too few to pick a winner.
 - The query is the changed lines of the diff. A real review sends a one-sentence LLM summary, which needs a key. Results can change with that query.
@@ -209,7 +209,7 @@ python -m backend.memory recall "What caused INC-2041 and which rule prevents it
 
 If you loaded the data before the knowledge base grew, run `make load` again. The dataset has a new name, and reviews do not use the old one.
 
-To try the new search methods, set `POSTGRES_PASSWORD` and `DATABASE_URL` in `.env`. They need Docker, but no API key. The first run downloads the embedding model (about 90 MB) from huggingface.co.
+To try the new search methods, set `POSTGRES_PASSWORD` and `DATABASE_URL` in `.env`. They need Docker and `make setup`, but no API key. `make db` is not tested yet: the search was checked with Postgres 16 and pgvector 1.0.0 installed directly, not with the Docker image. The first run downloads the embedding model (about 90 MB) from huggingface.co.
 
 ```
 make db                # start Postgres with pgvector

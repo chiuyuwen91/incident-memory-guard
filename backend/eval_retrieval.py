@@ -27,11 +27,16 @@ KS = (3, 8)  # the two context sizes that Part B will compare
 
 def changed_lines(diff_text: str) -> str:
     """Only the added and removed lines, without the + and - marks or the file names."""
-    return "\n".join(
-        line[1:].strip()
-        for line in diff_text.splitlines()
-        if line.startswith(("+", "-")) and not line.startswith(("+++ ", "--- "))
-    )
+    changed: list[str] = []
+    in_hunk = False  # file names (--- and +++) come before the first @@ line of each file
+    for line in diff_text.splitlines():
+        if line.startswith("diff --git"):
+            in_hunk = False
+        elif line.startswith("@@"):
+            in_hunk = True
+        elif in_hunk and line.startswith(("+", "-")):
+            changed.append(line[1:].strip())
+    return "\n".join(changed)
 
 
 def load_cases() -> list[dict[str, Any]]:
@@ -83,6 +88,7 @@ def to_markdown(results: dict[str, Any]) -> str:
         "# Retrieval on the dev split",
         "",
         "Query: the changed lines of each diff, not the LLM summary used in reviews.",
+        "Top 3 and top 8 count chunks, not documents. Two chunks can come from one document.",
         "Cognee is not measured here, because it needs an API key.",
         "This is a small check that search works. It is too small to pick a winner.",
         "",

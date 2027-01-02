@@ -46,6 +46,13 @@ class BM25Tests(unittest.TestCase):
         self.assertEqual(hit.chunk.doc_id, "RULE-9")
         self.assertAlmostEqual(hit.score, math.log(2))
 
+    def test_length_repeats_and_query_words_match_a_hand_calculation(self):
+        # Lengths 3 and 1, average 2. Length factor: 1.2 * (0.25 + 0.75 * 3 / 2) = 1.65.
+        # "retry" occurs twice: ln 2 * 2 * 2.2 / (2 + 1.65). Repeating it in the query adds nothing.
+        bm25 = BM25Retriever([chunk("RULE-7", "retry retry delay"), chunk("RULE-3", "sql")])
+        [hit] = bm25.retrieve("retry retry", 5)
+        self.assertAlmostEqual(hit.score, math.log(2) * 4.4 / 3.65)
+
     def test_rare_word_beats_common_word(self):
         bm25 = BM25Retriever([chunk("A", "error timeout"), chunk("B", "error error"), chunk("C", "error x")])
         self.assertEqual(ids(bm25.retrieve("error timeout", 3))[0], "A")
@@ -67,6 +74,12 @@ class FusionTests(unittest.TestCase):
         # B is 2nd in both lists. Asking each list for only 1 result would miss it.
         hybrid = HybridRetriever([FakeRetriever("one", "A", "B"), FakeRetriever("two", "C", "B")])
         self.assertEqual(ids(hybrid.retrieve("q", 1)), ["B"])
+
+
+    def test_hybrid_reads_20_results_from_each_method(self):
+        one = FakeRetriever("one", *[f"X{i}" for i in range(19)], "B")
+        two = FakeRetriever("two", *[f"Y{i}" for i in range(19)], "B")
+        self.assertEqual(ids(HybridRetriever([one, two]).retrieve("q", 1)), ["B"])
 
 
 class VectorTests(unittest.TestCase):
@@ -93,6 +106,10 @@ class EvalRetrievalTests(unittest.TestCase):
     def test_query_has_changed_lines_only(self):
         diff = "--- a/x.py\n+++ b/x.py\n@@ -1,2 +1,2 @@ def f\n same\n-old()\n+new()\n"
         self.assertEqual(eval_retrieval.changed_lines(diff), "old()\nnew()")
+
+    def test_removed_sql_comment_is_not_a_file_name(self):
+        diff = "--- a/x.sql\n+++ b/x.sql\n@@ -1 +1 @@\n--- old note\n+SELECT 1\n"
+        self.assertEqual(eval_retrieval.changed_lines(diff), "-- old note\nSELECT 1")
 
     def test_only_diffs_with_expected_ids_are_scored(self):
         cases = eval_retrieval.load_cases()

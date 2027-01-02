@@ -11,7 +11,8 @@ services:
     volumes:
       - db_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U guard -d guard"]
+      # -h 127.0.0.1: on the first start, Postgres answers on a local socket before it is ready
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U guard -d guard"]
       interval: 2s
       timeout: 3s
       retries: 15

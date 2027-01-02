@@ -1,6 +1,7 @@
 # Retrieval on the dev split
 
 Query: the changed lines of each diff, not the LLM summary used in reviews.
+Top 3 and top 8 count chunks, not documents. Two chunks can come from one document.
 Cognee is not measured here, because it needs an API key.
 This is a small check that search works. It is too small to pick a winner.
 
