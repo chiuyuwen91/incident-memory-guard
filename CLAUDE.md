@@ -9,10 +9,12 @@ Layers, kept separate: `presentation/` (CLI, push check), `backend/` (judge, mem
 | Task | Command | Healthy output |
 |---|---|---|
 | Install | `make setup` (all) or `make setup-dev` (tests and lint only) | `Successfully installed ...` |
-| Test | `make test` (offline, no keys) | `29 passed, 98 subtests passed` |
+| Test | `make test` (offline, no keys) | `49 passed, 199 subtests passed` |
+| Database test | `make db`, then `make test-db` | `4 passed` |
 | Lint | `make lint` | `All checks passed!` |
 | Review | `make load` once, then `make review DIFF=database/samples/bad_retry.diff` | `Risk: HIGH`, cites INC-2041 and RULE-7, exit 1 (seen with the original 9 documents) |
 | Eval | `make eval CONFIRM=1` (paid, overwrites results, ask first) | `accuracy 0.875 / 0.625`, `failed runs 0 / 0` (run committed 2026-12-15 on the original 9 documents, with / without memory) |
+| Search eval | `make db`, then `make eval-retrieval` (no key, overwrites `retrieval_dev.*`) | `vector`, recall top 8: `8/9` |
 
 Review and eval need `.env`. If you cannot run them, say "not tested live".
 
