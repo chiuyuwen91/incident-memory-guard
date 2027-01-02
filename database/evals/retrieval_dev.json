@@ -1,0 +1,95 @@
+{
+  "bm25": {
+    "top_3": {
+      "hit_rate": "4/5",
+      "recall": "5/9"
+    },
+    "top_8": {
+      "hit_rate": "4/5",
+      "recall": "7/9"
+    },
+    "ranks": {
+      "bad_retry.diff": {
+        "INC-2041": 1,
+        "RULE-7": null
+      },
+      "bad_sql.diff": {
+        "INC-2077": 1,
+        "RULE-3": 7
+      },
+      "bad_timeout.diff": {
+        "INC-2102": 1,
+        "RULE-9": 7
+      },
+      "bad_secret_log.diff": {
+        "INC-2130": 1,
+        "RULE-12": 2
+      },
+      "tricky_retry_no_backoff.diff": {
+        "RULE-7": null
+      }
+    }
+  },
+  "vector": {
+    "top_3": {
+      "hit_rate": "5/5",
+      "recall": "7/9"
+    },
+    "top_8": {
+      "hit_rate": "5/5",
+      "recall": "8/9"
+    },
+    "ranks": {
+      "bad_retry.diff": {
+        "INC-2041": 1,
+        "RULE-7": 5
+      },
+      "bad_sql.diff": {
+        "INC-2077": 1,
+        "RULE-3": 3
+      },
+      "bad_timeout.diff": {
+        "INC-2102": 3,
+        "RULE-9": 1
+      },
+      "bad_secret_log.diff": {
+        "INC-2130": 1,
+        "RULE-12": null
+      },
+      "tricky_retry_no_backoff.diff": {
+        "RULE-7": 1
+      }
+    }
+  },
+  "hybrid": {
+    "top_3": {
+      "hit_rate": "4/5",
+      "recall": "6/9"
+    },
+    "top_8": {
+      "hit_rate": "4/5",
+      "recall": "7/9"
+    },
+    "ranks": {
+      "bad_retry.diff": {
+        "INC-2041": 1,
+        "RULE-7": null
+      },
+      "bad_sql.diff": {
+        "INC-2077": 1,
+        "RULE-3": 5
+      },
+      "bad_timeout.diff": {
+        "INC-2102": 1,
+        "RULE-9": 3
+      },
+      "bad_secret_log.diff": {
+        "INC-2130": 1,
+        "RULE-12": 3
+      },
+      "tricky_retry_no_backoff.diff": {
+        "RULE-7": null
+      }
+    }
+  }
+}

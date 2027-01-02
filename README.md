@@ -50,6 +50,34 @@ All documents are synthetic. They describe a fictional company, were drafted by 
 
 The larger knowledge base is not tested live yet: it has not been loaded into Cognee, and no review has used it.
 
+## Search methods (retrieval)
+
+Reviews still use Cognee. Next to it there are now three more search methods, so they can be compared later. They share one interface, `retrieve(query, k)`, and search the same documents.
+
+| method | finds | needs |
+|---|---|---|
+| vector | chunks with a similar meaning | Postgres with pgvector, a local embedding model (no key) |
+| bm25 | chunks with the same words | nothing |
+| hybrid | both, combined by reciprocal rank fusion | the same as vector |
+
+Documents are cut into chunks of up to 150 words with 30 words of overlap. The 54 documents give 95 chunks.
+
+A first small check, without an LLM or an API key:
+
+| retriever | hit rate top 3 | recall top 3 | hit rate top 8 | recall top 8 |
+|---|---|---|---|---|
+| bm25 | 4/5 | 5/9 | 4/5 | 7/9 |
+| vector | 5/5 | 7/9 | 5/5 | 8/9 |
+| hybrid | 4/5 | 6/9 | 4/5 | 7/9 |
+
+Top 3 and top 8 count chunks, not documents. Hit rate counts the diffs where at least one expected document was found. Recall counts the expected documents found. How to read this:
+
+- It uses only the 5 dev diffs that name an expected document, 9 documents in total. That is too few to pick a winner.
+- The query is the changed lines of the diff. A real review sends a one-sentence LLM summary, which needs a key. Results can change with that query.
+- Cognee is not in the table, because it needs a key.
+
+Reproduce it with `make db` and `make eval-retrieval`. Ranks per diff are in `database/evals/retrieval_dev.md`.
+
 ## Demo
 
 The expected results below were seen with the original 9-document knowledge base. They are not tested live with the larger one.
@@ -90,14 +118,21 @@ Three layers, kept separate.
   - `pre_push_check.sh`: the pre-push check. It reviews the outgoing changes, blocks on high risk, and fails closed on errors.
 - `backend/`
   - `corpus.py`: lists and reads the knowledge base files.
+  - `chunking.py`: cuts the documents into labeled chunks.
+  - `retrieval.py`: the shared search interface, vector search and hybrid search.
+  - `bm25.py`: word search.
+  - `embeddings.py`: the local embedding model.
+  - `vector_store.py`: stores and searches embeddings in Postgres.
   - `memory.py`: the Cognee client.
   - `judge.py`: recalls memory, calls the LLM, and enforces the hard rules in code.
   - `prompts.py`: the system prompt and the user prompt builder.
   - `evaluate.py`: runs the labeled diffs with and without memory and writes the results.
+  - `eval_retrieval.py`: measures search only, without an LLM.
 - `database/`
   - `data/`: the incidents and coding standards (synthetic, see [Knowledge base](#knowledge-base)).
+  - `schema.sql`: the Postgres table for the chunks.
   - `samples/`: the sample diffs.
-  - `evals/`: `results.json`, `results.md` and `error_analysis.md`.
+  - `evals/`: `results.json`, `results.md`, `error_analysis.md`, `retrieval_dev.json` and `retrieval_dev.md`.
   - `draft_labels.csv`: the eval labels.
 
 How Cognee is used at runtime, on every review:
@@ -173,6 +208,14 @@ python -m backend.memory recall "What caused INC-2041 and which rule prevents it
 ```
 
 If you loaded the data before the knowledge base grew, run `make load` again. The dataset has a new name, and reviews do not use the old one.
+
+To try the new search methods, set `POSTGRES_PASSWORD` and `DATABASE_URL` in `.env`. They need Docker and `make setup`, but no API key. `make db` is not tested yet: the search was checked with Postgres 16 and pgvector 1.0.0 installed directly, not with the Docker image. The first run downloads the embedding model (about 90 MB) from huggingface.co.
+
+```
+make db                # start Postgres with pgvector
+make test-db           # test the database code
+make eval-retrieval    # load the chunks and measure the search
+```
 
 On a high verdict the guard exits with code 1, so `make review` also prints a `make: *** Error 1` line. That is expected.
 

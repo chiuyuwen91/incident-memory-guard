@@ -1,4 +1,6 @@
 # Only what the offline tests and lint need. Much smaller than requirements.txt.
 openai==3.77.0
+psycopg[binary]==3.3.11
 pytest==9.2.0
+python-dotenv==1.2.5
 ruff==0.17.8
